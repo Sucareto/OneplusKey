@@ -66,6 +66,7 @@ android {
         abortOnError = true
         warningsAsErrors = true
         disable += setOf("PrivateApi", "DiscouragedPrivateApi")
+        informational += setOf("AndroidGradlePluginVersion", "GradleDependency", "NewerVersionAvailable")
     }
 }
 

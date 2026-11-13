@@ -17,5 +17,5 @@ RUN yes | ${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/
 
 WORKDIR /build
 
-COPY entrypoint.sh /usr/local/bin/onepluskey-build
-ENTRYPOINT ["sh", "/usr/local/bin/onepluskey-build"]
+COPY entrypoint.sh /usr/local/bin/android-build
+ENTRYPOINT ["sh", "/usr/local/bin/android-build"]

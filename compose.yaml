@@ -11,6 +11,7 @@ services:
       - gradle:/root/.gradle
       - keys:/keys
     environment:
+      - APP_NAME=OnePlusKey
       - KEYSTORE_PASSWORD
       - KEY_PASSWORD
 

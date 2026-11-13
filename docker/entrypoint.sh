@@ -9,22 +9,24 @@ Usage: ./linux-build.sh | windows-build.bat [options]
 Builds the release APK inside Docker. The APK and the R8 mapping
 (mapping.txt, for retracing obfuscated stack traces) are written to output/.
 
+  --debug            also build the debug APK
   --lint             also run Android Lint on the release variant
                      (report: output/lint-results-release.txt)
-  --keystore FILE    sign the APK with this keystore (requires --alias);
+  --keystore FILE    sign the release APK with this keystore (requires --alias);
                      a relative path is resolved inside the project directory;
-                     without it the APK is signed with a test key
+                     without it the release APK is signed with a test key
   --alias NAME       key alias inside the keystore
   --update-verification
-                     regenerate the dependency checksums (implies --lint)
-                     with an empty Gradle home, downloading everything again;
-                     the new file is written to output/verification-metadata.xml
-                     and must be copied to gradle/ by hand
+                     regenerate the dependency checksums (implies --debug and
+                     --lint) with an empty Gradle home, downloading everything
+                     again; the new file is written to
+                     output/verification-metadata.xml and must be copied to
+                     gradle/ by hand
   -h, --help         show this help
 
 Passwords for --keystore are read from KEYSTORE_PASSWORD / KEY_PASSWORD,
 or asked interactively when those are not set.
-The test key is kept in the Docker volume onepluskey-keys:
+The test key and the debug key are kept in the Docker volume mounted at /keys:
 created on first use, reused afterwards.
 USAGE
 }
@@ -55,18 +57,23 @@ new_key() {
     -keyalg RSA -keysize 2048 -validity 10950 -dname "$4" >/dev/null 2>&1 || fail "Could not create $1"
 }
 
-KEYS_DIR=/keys
-TEST_KEYSTORE=$KEYS_DIR/release-test.jks
-TEST_ALIAS=onepluskey-test
-TEST_PASSWORD=onepluskey-test
+[ -n "${APP_NAME:-}" ] || fail "APP_NAME is not set (see compose.yaml)."
+APP_SLUG=$(printf '%s' "$APP_NAME" | tr 'A-Z' 'a-z')
 
-lint=0; verify=0; keystore=""; alias=""
+KEYS_DIR=/keys
+DEBUG_KEYSTORE=$KEYS_DIR/debug.keystore
+TEST_KEYSTORE=$KEYS_DIR/release-test.jks
+TEST_ALIAS=$APP_SLUG-test
+TEST_PASSWORD=$APP_SLUG-test
+
+debug=0; lint=0; verify=0; keystore=""; alias=""
 while [ $# -gt 0 ]; do
   case $1 in
+    --debug) debug=1 ;;
     --lint) lint=1 ;;
     --keystore) [ $# -ge 2 ] || fail "--keystore needs a file" 2; keystore=$2; shift ;;
     --alias) [ $# -ge 2 ] || fail "--alias needs a name" 2; alias=$2; shift ;;
-    --update-verification) verify=1; lint=1 ;;
+    --update-verification) verify=1; debug=1; lint=1 ;;
     -h|--help) usage; exit 0 ;;
     *) usage >&2; fail "Unknown option: $1" 2 ;;
   esac
@@ -74,8 +81,18 @@ while [ $# -gt 0 ]; do
 done
 
 tasks="assembleRelease"
+[ $debug = 1 ] && tasks="assembleDebug $tasks"
 [ $lint = 1 ] && tasks="$tasks lintRelease"
 [ $verify = 1 ] && tasks="--write-verification-metadata sha256 --no-build-cache --no-configuration-cache $tasks"
+
+if [ $debug = 1 ]; then
+  if [ ! -f "$DEBUG_KEYSTORE" ]; then
+    step "Creating debug key in the keys volume"
+    new_key "$DEBUG_KEYSTORE" androiddebugkey android "C=US, O=Android, CN=Android Debug"
+  fi
+  mkdir -p /root/.android
+  cp -f "$DEBUG_KEYSTORE" /root/.android/debug.keystore
+fi
 
 if [ -n "$keystore" ]; then
   [ -n "$alias" ] || fail "--keystore requires --alias." 2
@@ -93,8 +110,8 @@ if [ -n "$keystore" ]; then
   step "Release will be signed with key '$alias'"
 else
   if [ ! -f "$TEST_KEYSTORE" ]; then
-    step "Creating test release key in the onepluskey-keys volume"
-    new_key "$TEST_KEYSTORE" "$TEST_ALIAS" "$TEST_PASSWORD" "CN=OnePlusKey Test"
+    step "Creating test release key in the keys volume"
+    new_key "$TEST_KEYSTORE" "$TEST_ALIAS" "$TEST_PASSWORD" "CN=$APP_NAME Test"
   fi
   KEYSTORE_PATH=$TEST_KEYSTORE
   KEYSTORE_PASSWORD=$TEST_PASSWORD
@@ -119,7 +136,7 @@ status=0
 sh ./gradlew $tasks || status=$?
 
 step "Copying outputs to output/"
-for apk in app/build/outputs/apk/release/*.apk; do
+for apk in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
   [ -f "$apk" ] && cp -f "$apk" /output/
 done
 mapping=app/build/outputs/mapping/release/mapping.txt

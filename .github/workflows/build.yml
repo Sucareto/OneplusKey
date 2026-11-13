@@ -60,20 +60,22 @@ jobs:
       - name: Name outputs
         id: name
         run: |
+          name=$(sed -n 's/^rootProject.name = "\(.*\)"/\1/p' settings.gradle.kts)
           version=$(sed -n 's/^ *versionName = "\(.*\)"/\1/p' app/build.gradle.kts)
           case "$GITHUB_REF" in
-            refs/tags/*) apk="OnePlusKey-$version.apk" ;;
-            *) apk="OnePlusKey-$version-${GITHUB_SHA::7}.apk" ;;
+            refs/tags/*) apk="$name-$version.apk" ;;
+            *) apk="$name-$version-${GITHUB_SHA::7}.apk" ;;
           esac
           mapping="${apk%.apk}-mapping.txt.gz"
           mv output/app-release.apk "output/$apk"
           gzip -9c output/mapping.txt > "output/$mapping"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
           echo "apk=$apk" >> "$GITHUB_OUTPUT"
           echo "mapping=$mapping" >> "$GITHUB_OUTPUT"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: OnePlusKey
+          name: ${{ steps.name.outputs.name }}
           path: |
             output/${{ steps.name.outputs.apk }}
             output/${{ steps.name.outputs.mapping }}
