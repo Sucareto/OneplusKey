@@ -10,8 +10,8 @@
 
 OnePlusKey 通过 Hook 系统框架里的侧键监听逻辑，拦截侧键事件并按配置执行动作。  
 除常见的打开 Activity、发送 Intent、执行 Shell 命令外，还添加了即圈即搜、数字助理、Google 智能镜头等功能。  
+同时允许调用 ColorOS 内置的快捷键功能，或者将按键事件交给系统快捷键功能处理。  
 另外用加速度计识别「双击背面」，可以和侧键手势一样绑定动作。  
-同时允许调用 ColorOS 内置的快捷键功能，或者将按键事件交给系统快捷键功能处理。
 
 ## 功能展示
 
@@ -20,15 +20,15 @@ OnePlusKey 通过 Hook 系统框架里的侧键监听逻辑，拦截侧键事件
 顶部卡片显示模块是否已生效，下面是总开关、侧键手势列表，以及「背面敲击」（双击背面手势与调试入口）。  
 每项直接显示当前绑定的动作，点击进入编辑页。
 
-<img src="Screenshots/main-screen.jpg" width="280" alt="主界面：模块状态、总开关与手势列表">
+<img src="Screenshots/main-screen.jpg" width="280" alt="主界面：模块状态、总开关、侧键手势与背面敲击">
 
 ### 动作选择
 
-每个手势的动作都从这个下拉列表里选，从什么都不做到执行 Shell 命令，列出的动作均可直接使用：
+每个手势的动作都从这个下拉列表里选，列出的动作均可直接使用：
 
 - **动作类型**：
-  - 跟随系统快捷键设置：按照按键触发方式，向系统快捷键服务发送按键事件，仅单击、双击会被处理
-  - ColorOS 快捷键功能：临时将系统快捷键设置为特定的功能后触发长按事件；具体功能处理方式按照系统快捷键内的定义，如翻译功能内的屏幕翻译、拍照翻译等
+  - 跟随系统快捷键设置：把按键交还给系统，执行系统「快捷键」设置里当前选择的功能
+  - ColorOS 快捷键功能：临时把系统快捷键切换为选定的功能来执行，执行后恢复原来的设置
   - 即圈即搜（Circle to Search）：对 Google app 伪装机型后触发屏幕搜索
   - 数字助理：触发已设定的默认数字助理
   - Gemini / Google 智能镜头：依赖 Google app 实现
@@ -46,7 +46,7 @@ OnePlusKey 通过 Hook 系统框架里的侧键监听逻辑，拦截侧键事件
 - 长按时长、连击间隔分别在长按、双击的编辑页里调；编辑页改动点「保存」才生效
 - 当选择数字助理时，提供设置系统数字助理的入口
 
-<img src="Screenshots/gesture-editor.jpg" width="280" alt="编辑页：动作、震动反馈、息屏行为与连击间隔">
+<img src="Screenshots/gesture-editor.jpg" width="280" alt="编辑页：动作、震动反馈、息屏时解锁后执行与连击间隔">
 
 ### 双击背面
 灵感来自 Pixel 的「快速轻敲」（Quick Tap）。一加 13T 系统自带的「敲击后壳两次」依赖本机没有的专用传感器，无法使用；本模块改用加速度计独立实现识别，不使用 Google 的模型或代码。
@@ -57,14 +57,19 @@ OnePlusKey 通过 Hook 系统框架里的侧键监听逻辑，拦截侧键事件
 - 敲击力度阈值和两下最大间隔在调试页调整，点「保存」后生效
 - 停留在调试页时识别到双击只震动提示，不执行已绑定的动作
 
+<img src="Screenshots/back-tap-debug.jpg" width="280" alt="背面敲击调试：系统识别记录、实时波形与判定结果">
+
 ## 测试环境
 | 项目 | 版本 |
 |---|---|
 | 设备 | 一加 13T（PKX110） |
-| 系统 | ColorOS PKX110_17.0.0.104(CN01B110P02)（Android 17） |
-| Root | [Magisk 30.7](https://github.com/topjohnwu/Magisk/releases/tag/v30.7) |
+| 系统 | ColorOS PKX110_17.0.1.201(CN01)（Android 17） |
+| Root | [Magisk 31.1](https://github.com/topjohnwu/Magisk/releases/tag/v31.1) |
+| Zygisk | [Zygisk Next 1.5.3](https://github.com/Dr-TSNG/ZygiskNext/releases) |
 | Xposed 框架 | [Vector v2.2](https://github.com/JingMatrix/Vector/releases/tag/v2.2) |
-| Google App | [Google 17.68.20.ve.arm64](https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox) |
+| Google App | [Google 17.80.14.ve.arm64](https://play.google.com/store/apps/details?id=com.google.android.googlequicksearchbox) |
+| 微信 | 8.0.80 |
+| 支付宝 | 12.12.36.7600 |
 ## 致谢
 - [OplusKeyHook](https://github.com/siowu/OplusKeyHook)：侧键拦截思路
 - [Eta](https://github.com/Mangi-11/Eta)：测试时使用的自定义数字助理
