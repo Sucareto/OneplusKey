@@ -11,6 +11,8 @@ data class UiState(
     val enabled: Boolean = true,
     val longPressMs: Int = ConfigKeys.DEFAULT_LONG_PRESS_MS,
     val multiTapMs: Int = ConfigKeys.DEFAULT_MULTI_TAP_MS,
+    val backTapThreshold: Int = ConfigKeys.DEFAULT_BACK_TAP_THRESHOLD,
+    val backTapGapMs: Int = ConfigKeys.DEFAULT_BACK_TAP_GAP_MS,
     val bindings: Map<Gesture, Binding> = emptyMap(),
 ) {
     fun binding(gesture: Gesture): Binding = bindings[gesture] ?: Binding.defaultFor(gesture)
@@ -18,6 +20,6 @@ data class UiState(
     fun timingMs(gesture: Gesture): Int? = when (gesture) {
         Gesture.LONG -> longPressMs
         Gesture.DOUBLE -> multiTapMs
-        Gesture.SINGLE -> null
+        Gesture.SINGLE, Gesture.BACK_TAP -> null
     }
 }

@@ -142,14 +142,18 @@ private fun EditorContent(
                 }
             }
 
-            Dropdown(
-                label = stringResource(R.string.label_screen_off),
-                options = ScreenOffMode.entries.toList(),
-                selected = binding.screenOff,
-                optionLabel = { stringResource(screenOffLabel(it)) },
-                onSelect = { onChange(binding.copy(screenOff = it)) },
-            )
-            if (binding.screenOff == ScreenOffMode.UNLOCK) Hint(R.string.screen_off_unlock_hint)
+            if (gesture == Gesture.BACK_TAP) {
+                Hint(R.string.back_tap_hint)
+            } else {
+                Dropdown(
+                    label = stringResource(R.string.label_screen_off),
+                    options = ScreenOffMode.entries.toList(),
+                    selected = binding.screenOff,
+                    optionLabel = { stringResource(screenOffLabel(it)) },
+                    onSelect = { onChange(binding.copy(screenOff = it)) },
+                )
+                if (binding.screenOff == ScreenOffMode.UNLOCK) Hint(R.string.screen_off_unlock_hint)
+            }
 
             if (timingMs != null) {
                 val (titleRes, range) = when (gesture) {

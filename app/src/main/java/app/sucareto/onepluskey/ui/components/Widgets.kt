@@ -24,6 +24,7 @@ fun gestureLabel(gesture: Gesture): Int = when (gesture) {
     Gesture.SINGLE -> R.string.gesture_single
     Gesture.DOUBLE -> R.string.gesture_double
     Gesture.LONG -> R.string.gesture_long
+    Gesture.BACK_TAP -> R.string.gesture_back_tap
 }
 
 @Composable
@@ -81,7 +82,13 @@ fun SettingRow(title: String, subtitle: String? = null, trailing: @Composable ()
 }
 
 @Composable
-fun SliderRow(title: String, valueMs: Int, range: IntRange, onChange: (Int) -> Unit) {
+fun SliderRow(
+    title: String,
+    valueMs: Int,
+    range: IntRange,
+    formatRes: Int = R.string.ms_format,
+    onChange: (Int) -> Unit,
+) {
     Card(modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(16.dp)) {
             Row(
@@ -89,7 +96,7 @@ fun SliderRow(title: String, valueMs: Int, range: IntRange, onChange: (Int) -> U
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.ms_format, valueMs))
+                Text(stringResource(formatRes, valueMs))
             }
             Slider(
                 value = valueMs.toFloat(),

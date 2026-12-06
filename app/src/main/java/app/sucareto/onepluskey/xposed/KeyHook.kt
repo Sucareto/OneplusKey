@@ -1,5 +1,6 @@
 package app.sucareto.onepluskey.xposed
 
+import android.os.SystemClock
 import android.view.KeyEvent
 import io.github.libxposed.api.XposedInterface
 import app.sucareto.onepluskey.config.Binding
@@ -22,6 +23,7 @@ internal class KeyHook(
         const val INTERCEPTOR_BASE_CLASS = "com.android.server.policy.InputKeyCallback\$KeyInterceptor"
         const val INTERCEPTOR_METHOD = "interceptKeyBeforeQueueing"
         const val MAX_INNER_CLASS_INDEX = 9
+        const val KEY_HELD_LIMIT_MS = 60_000L
         const val BOOT_COMPLETED_METHOD = "initInBootCompleted"
         val SIGNATURE = arrayOf(
             KeyEvent::class.java,
@@ -33,6 +35,10 @@ internal class KeyHook(
     }
 
     private val detector = KeyDetector(this)
+    private val backTap = BackTapService(config) { onBackTap() }
+
+    @Volatile
+    private var keyDownTime = 0L
 
     @Volatile
     private var strategy: Any? = null
@@ -59,7 +65,9 @@ internal class KeyHook(
         Reflect.method(clazz, BOOT_COMPLETED_METHOD)?.let { method ->
             hooks.hook(method, "$STRATEGY_CLASS.$BOOT_COMPLETED_METHOD") { chain ->
                 val result = chain.proceed()
-                ConfigReceiver.register(overlay)
+                strategy = chain.thisObject
+                ConfigReceiver.register(overlay, backTap)
+                backTap.start()
                 result
             }
         }
@@ -88,18 +96,25 @@ internal class KeyHook(
             return chain.proceed()
         }
         if (event.repeatCount != 0) return RESULT_CONSUMED
-        ConfigReceiver.register(overlay)
+        ConfigReceiver.register(overlay, backTap)
+        backTap.start()
         val owner = chain.thisObject
         strategy = Reflect.get(owner, "this\$0") ?: owner
         interactive = isInteractive
         when (event.action) {
-            KeyEvent.ACTION_DOWN -> detector.onDown()
-            KeyEvent.ACTION_UP -> detector.onUp()
+            KeyEvent.ACTION_DOWN -> {
+                keyDownTime = event.downTime
+                detector.onDown()
+            }
+            KeyEvent.ACTION_UP -> {
+                keyDownTime = 0L
+                detector.onUp()
+            }
         }
         return RESULT_CONSUMED
     }
 
-    private fun screenOffWanted(): Boolean = Gesture.entries.any {
+    private fun screenOffWanted(): Boolean = Gesture.key.any {
         val binding = config.binding(it)
         binding.isActive && binding.screenOff != ScreenOffMode.IGNORE
     }
@@ -113,11 +128,22 @@ internal class KeyHook(
 
     override fun multiTapMs(): Long = config.multiTapMs
 
-    override fun onGesture(gesture: Gesture) {
-        runCatching { handleGesture(gesture) }.onFailure { Log.w("Gesture ${gesture.id} failed", it) }
+    override fun onGesture(gesture: Gesture) = dispatch(gesture, interactive)
+
+    private fun onBackTap() {
+        val down = keyDownTime
+        if (down != 0L && SystemClock.uptimeMillis() - down < KEY_HELD_LIMIT_MS) {
+            Log.i("BackTap ignored while side key is held")
+            return
+        }
+        dispatch(Gesture.BACK_TAP, interactive = true)
     }
 
-    private fun handleGesture(gesture: Gesture) {
+    private fun dispatch(gesture: Gesture, interactive: Boolean) {
+        runCatching { handleGesture(gesture, interactive) }.onFailure { Log.w("Gesture ${gesture.id} failed", it) }
+    }
+
+    private fun handleGesture(gesture: Gesture, interactive: Boolean) {
         val binding = config.binding(gesture)
         Log.i("Gesture ${gesture.id} -> ${binding.action.type}, interactive=$interactive")
         if (!binding.isActive) return

@@ -43,6 +43,7 @@ fun HomeScreen(
     state: UiState,
     onToggleEnabled: (Boolean) -> Unit,
     onEditGesture: (Gesture) -> Unit,
+    onOpenBackTapDebug: () -> Unit,
 ) {
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.app_name)) }) },
@@ -65,25 +66,34 @@ fun HomeScreen(
                 }
 
                 SectionHeader(stringResource(R.string.section_gestures))
-                Gesture.entries.forEach { gesture ->
-                    val binding = state.binding(gesture)
-                    val kind = ActionKind.of(binding.action)
-                    val action = binding.action
-                    val subtitle = when (action) {
-                        is KeyAction.ColorOsFunction -> stringResource(colorOsFunctionLabel(action.function))
-                        is KeyAction.Payment -> stringResource(paymentCodeLabel(action.code))
-                        else -> stringResource(kind.labelRes)
-                    }
-                    ListCard(
-                        title = stringResource(gestureLabel(gesture)),
-                        subtitle = subtitle,
-                        onClick = { onEditGesture(gesture) },
-                    )
-                }
+                Gesture.key.forEach { gesture -> GestureCard(state, gesture, onEditGesture) }
+
+                SectionHeader(stringResource(R.string.section_back_tap))
+                GestureCard(state, Gesture.BACK_TAP, onEditGesture)
+                ListCard(
+                    title = stringResource(R.string.back_tap_debug),
+                    subtitle = stringResource(R.string.back_tap_debug_desc),
+                    onClick = onOpenBackTapDebug,
+                )
                 Spacer(Modifier.height(16.dp))
             }
         }
     }
+}
+
+@Composable
+private fun GestureCard(state: UiState, gesture: Gesture, onEditGesture: (Gesture) -> Unit) {
+    val action = state.binding(gesture).action
+    val subtitle = when (action) {
+        is KeyAction.ColorOsFunction -> stringResource(colorOsFunctionLabel(action.function))
+        is KeyAction.Payment -> stringResource(paymentCodeLabel(action.code))
+        else -> stringResource(ActionKind.of(action).labelRes)
+    }
+    ListCard(
+        title = stringResource(gestureLabel(gesture)),
+        subtitle = subtitle,
+        onClick = { onEditGesture(gesture) },
+    )
 }
 
 @Composable

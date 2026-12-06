@@ -40,6 +40,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 enabled = current.enabled,
                 longPressMs = current.longPressMs,
                 multiTapMs = current.multiTapMs,
+                backTapThreshold = current.backTapThreshold,
+                backTapGapMs = current.backTapGapMs,
                 bindings = Gesture.entries.associateWith { current.binding(it) },
             )
         }
@@ -53,10 +55,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             when (gesture) {
                 Gesture.LONG -> setLongPressMs(timingMs)
                 Gesture.DOUBLE -> setMultiTapMs(timingMs)
-                Gesture.SINGLE -> Unit
+                Gesture.SINGLE, Gesture.BACK_TAP -> Unit
             }
         }
     }
+
+    fun saveBackTap(threshold: Int, gapMs: Int) = mutate { setBackTap(threshold, gapMs) }
 
     private inline fun mutate(block: ConfigStore.() -> Unit) {
         val current = store ?: return
