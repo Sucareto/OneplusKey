@@ -40,9 +40,11 @@ import app.sucareto.onepluskey.config.ConfigKeys
 import app.sucareto.onepluskey.config.Gesture
 import app.sucareto.onepluskey.config.IntentTarget
 import app.sucareto.onepluskey.config.KeyAction
+import app.sucareto.onepluskey.config.PaymentCode
 import app.sucareto.onepluskey.config.ScreenOffMode
 import app.sucareto.onepluskey.ui.ActionKind
 import app.sucareto.onepluskey.ui.colorOsFunctionLabel
+import app.sucareto.onepluskey.ui.paymentCodeLabel
 import app.sucareto.onepluskey.ui.components.AppPickerDialog
 import app.sucareto.onepluskey.ui.components.Dropdown
 import app.sucareto.onepluskey.ui.components.ListCard
@@ -205,6 +207,13 @@ private fun ActionFields(action: KeyAction, onChange: (KeyAction) -> Unit, onPic
             )
             Hint(R.string.coloros_hint)
         }
+        is KeyAction.Payment -> Dropdown(
+            label = stringResource(R.string.label_payment_code),
+            options = PaymentCode.entries.toList(),
+            selected = action.code,
+            optionLabel = { stringResource(paymentCodeLabel(it)) },
+            onSelect = { onChange(action.copy(code = it)) },
+        )
         is KeyAction.LaunchApp -> PackageField(action.packageName, onPickApp)
         is KeyAction.StartActivity -> {
             PackageField(action.packageName, onPickApp)

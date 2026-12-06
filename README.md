@@ -31,6 +31,8 @@ OnePlusKey 通过 Hook 系统框架里的侧键监听逻辑，拦截侧键事件
   - 即圈即搜（Circle to Search）：对 Google app 伪装机型后触发屏幕搜索
   - 数字助理：触发已设定的默认数字助理
   - Gemini / Google 智能镜头：依赖 Google app 实现
+  - 支付宝 / 微信：扫一扫、付款码、收款码
+  - 设备控制器：打开系统的[设备控制](https://developer.android.com/develop/ui/views/device-control)面板
   - 打开应用 / 打开指定 Activity / 发送 Intent / 执行 Shell 命令
 
 <img src="Screenshots/action-list.jpg" width="280" alt="动作下拉列表">

@@ -7,12 +7,28 @@ import android.content.Intent
 import androidx.core.net.toUri
 import app.sucareto.onepluskey.config.IntentTarget
 import app.sucareto.onepluskey.config.KeyAction
+import app.sucareto.onepluskey.config.PaymentCode
 import app.sucareto.onepluskey.config.Protocol
 import org.json.JSONObject
 
 internal object ActionExecutor {
     private const val LENS_ACTIVITY = "com.google.android.apps.search.lens.LensActivity"
     private const val LENS_SHORTCUT_PACKAGE = "com.google.ar.lens"
+    private const val ALIPAY_PACKAGE = "com.eg.android.AlipayGphone"
+    private const val ALIPAY_URI = "alipays://platformapi/startapp?appId="
+    private const val ALIPAY_SCAN_APP_ID = "10000007"
+    private const val ALIPAY_PAY_APP_ID = "20000056"
+    private const val ALIPAY_RECEIVE_APP_ID = "20000123"
+    private const val WECHAT_PACKAGE = "com.tencent.mm"
+    private const val WECHAT_PAY_ACTIVITY = "com.tencent.mm.plugin.offline.ui.WalletOfflineCoinPurseUI"
+    private const val WECHAT_RECEIVE_ACTIVITY = "com.tencent.mm.plugin.collect.ui.CollectMainUI"
+    private const val WECHAT_EXTRA_ENTRY_SCENE = "key_entry_scene"
+    private const val WECHAT_ENTRY_SCENE = 2
+    private const val WECHAT_SHORTCUT_ACTION = "com.tencent.mm.ui.ShortCutDispatchAction"
+    private const val WECHAT_EXTRA_SHORTCUT_TYPE = "LauncherUI.Shortcut.LaunchType"
+    private const val WECHAT_SHORTCUT_SCAN = "launch_type_scan_qrcode"
+    private const val SYSTEMUI_PACKAGE = "com.android.systemui"
+    private const val CONTROLS_ACTIVITY = "com.android.systemui.controls.ui.ControlsActivity"
 
     fun run(action: KeyAction): Boolean {
         val context = SystemContext.context ?: run {
@@ -25,6 +41,8 @@ internal object ActionExecutor {
             KeyAction.Assistant -> VoiceAssist.showAssistant(context)
             KeyAction.Gemini -> VoiceAssist.showGemini(context)
             KeyAction.GoogleLens -> openLens(context)
+            KeyAction.DeviceControls -> openDeviceControls(context)
+            is KeyAction.Payment -> openPaymentCode(context, action.code)
             is KeyAction.LaunchApp -> launchApp(context, action.packageName)
             is KeyAction.StartActivity -> startComponent(context, action.packageName, action.className)
             is KeyAction.SendIntent -> sendIntent(context, action)
@@ -44,6 +62,34 @@ internal object ActionExecutor {
             .setClassName(GOOGLE_PACKAGE, LENS_ACTIVITY)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         return start(context) { context.startActivity(intent) } || launchApp(context, LENS_SHORTCUT_PACKAGE)
+    }
+
+    private fun openPaymentCode(context: Context, code: PaymentCode): Boolean {
+        val intent = when (code) {
+            PaymentCode.ALIPAY_SCAN -> alipayIntent(ALIPAY_SCAN_APP_ID)
+            PaymentCode.ALIPAY_PAY -> alipayIntent(ALIPAY_PAY_APP_ID)
+            PaymentCode.ALIPAY_RECEIVE -> alipayIntent(ALIPAY_RECEIVE_APP_ID)
+            PaymentCode.WECHAT_SCAN -> Intent(WECHAT_SHORTCUT_ACTION)
+                .setPackage(WECHAT_PACKAGE)
+                .putExtra(WECHAT_EXTRA_SHORTCUT_TYPE, WECHAT_SHORTCUT_SCAN)
+            PaymentCode.WECHAT_PAY -> wechatIntent(WECHAT_PAY_ACTIVITY)
+                .putExtra(WECHAT_EXTRA_ENTRY_SCENE, WECHAT_ENTRY_SCENE)
+            PaymentCode.WECHAT_RECEIVE -> wechatIntent(WECHAT_RECEIVE_ACTIVITY)
+        }.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return start(context) { context.startActivity(intent) }
+    }
+
+    private fun alipayIntent(appId: String): Intent =
+        Intent(Intent.ACTION_VIEW, "$ALIPAY_URI$appId".toUri()).setPackage(ALIPAY_PACKAGE)
+
+    private fun wechatIntent(activity: String): Intent =
+        Intent(Intent.ACTION_VIEW).setClassName(WECHAT_PACKAGE, activity)
+
+    private fun openDeviceControls(context: Context): Boolean {
+        val intent = Intent()
+            .setClassName(SYSTEMUI_PACKAGE, CONTROLS_ACTIVITY)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        return start(context) { context.startActivity(intent) }
     }
 
     private fun startComponent(context: Context, pkg: String, cls: String): Boolean {

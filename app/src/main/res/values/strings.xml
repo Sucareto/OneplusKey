@@ -72,4 +72,13 @@
     <string name="action_google_lens">Google Lens</string>
     <string name="assistant_settings">System digital assistant</string>
     <string name="assistant_settings_desc">Open system settings to choose the default digital assistant app.</string>
+    <string name="action_payment">Alipay / WeChat</string>
+    <string name="action_device_controls">Device controls</string>
+    <string name="label_payment_code">Function</string>
+    <string name="payment_alipay_scan">Alipay scan</string>
+    <string name="payment_wechat_scan">WeChat scan</string>
+    <string name="payment_alipay_pay">Alipay payment code</string>
+    <string name="payment_alipay_receive">Alipay receive code</string>
+    <string name="payment_wechat_pay">WeChat payment code</string>
+    <string name="payment_wechat_receive">WeChat receive code</string>
 </resources>

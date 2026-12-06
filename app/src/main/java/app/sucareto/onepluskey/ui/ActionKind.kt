@@ -4,6 +4,7 @@ import app.sucareto.onepluskey.R
 import app.sucareto.onepluskey.config.ColorOsFunctions
 import app.sucareto.onepluskey.config.IntentTarget
 import app.sucareto.onepluskey.config.KeyAction
+import app.sucareto.onepluskey.config.PaymentCode
 
 enum class ActionKind(val labelRes: Int) {
     NONE(R.string.action_none),
@@ -13,6 +14,8 @@ enum class ActionKind(val labelRes: Int) {
     ASSISTANT(R.string.action_assistant),
     GEMINI(R.string.action_gemini),
     GOOGLE_LENS(R.string.action_google_lens),
+    PAYMENT(R.string.action_payment),
+    DEVICE_CONTROLS(R.string.action_device_controls),
     LAUNCH_APP(R.string.action_launch_app),
     ACTIVITY(R.string.action_activity),
     INTENT(R.string.action_intent),
@@ -27,6 +30,8 @@ enum class ActionKind(val labelRes: Int) {
             KeyAction.Assistant -> ASSISTANT
             KeyAction.Gemini -> GEMINI
             KeyAction.GoogleLens -> GOOGLE_LENS
+            is KeyAction.Payment -> PAYMENT
+            KeyAction.DeviceControls -> DEVICE_CONTROLS
             is KeyAction.LaunchApp -> LAUNCH_APP
             is KeyAction.StartActivity -> ACTIVITY
             is KeyAction.SendIntent -> INTENT
@@ -41,6 +46,8 @@ enum class ActionKind(val labelRes: Int) {
             ASSISTANT -> KeyAction.Assistant
             GEMINI -> KeyAction.Gemini
             GOOGLE_LENS -> KeyAction.GoogleLens
+            PAYMENT -> KeyAction.Payment()
+            DEVICE_CONTROLS -> KeyAction.DeviceControls
             LAUNCH_APP -> KeyAction.LaunchApp()
             ACTIVITY -> KeyAction.StartActivity()
             INTENT -> KeyAction.SendIntent(IntentTarget.ACTIVITY)
@@ -60,4 +67,13 @@ fun colorOsFunctionLabel(id: String): Int = when (id) {
     "translate" -> R.string.coloros_translate
     "screen_shot" -> R.string.coloros_screen_shot
     else -> R.string.action_coloros
+}
+
+fun paymentCodeLabel(code: PaymentCode): Int = when (code) {
+    PaymentCode.ALIPAY_SCAN -> R.string.payment_alipay_scan
+    PaymentCode.ALIPAY_PAY -> R.string.payment_alipay_pay
+    PaymentCode.ALIPAY_RECEIVE -> R.string.payment_alipay_receive
+    PaymentCode.WECHAT_SCAN -> R.string.payment_wechat_scan
+    PaymentCode.WECHAT_PAY -> R.string.payment_wechat_pay
+    PaymentCode.WECHAT_RECEIVE -> R.string.payment_wechat_receive
 }

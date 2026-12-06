@@ -13,6 +13,19 @@ enum class IntentTarget(val id: String) {
     }
 }
 
+enum class PaymentCode(val id: String) {
+    ALIPAY_SCAN("alipay_scan"),
+    ALIPAY_PAY("alipay_pay"),
+    ALIPAY_RECEIVE("alipay_receive"),
+    WECHAT_SCAN("wechat_scan"),
+    WECHAT_PAY("wechat_pay"),
+    WECHAT_RECEIVE("wechat_receive");
+
+    companion object {
+        fun fromId(id: String?): PaymentCode = entries.firstOrNull { it.id == id } ?: ALIPAY_PAY
+    }
+}
+
 sealed interface KeyAction {
     val type: String
 
@@ -38,6 +51,18 @@ sealed interface KeyAction {
 
     data object GoogleLens : KeyAction {
         override val type = "google_lens"
+    }
+
+    data object DeviceControls : KeyAction {
+        override val type = "device_controls"
+    }
+
+    data class Payment(val code: PaymentCode = PaymentCode.ALIPAY_PAY) : KeyAction {
+        override val type = TYPE
+
+        companion object {
+            const val TYPE = "payment_code"
+        }
     }
 
     data class ColorOsFunction(val function: String = "") : KeyAction {
@@ -90,6 +115,7 @@ sealed interface KeyAction {
     fun toJson(): JSONObject = JSONObject().put(KEY_TYPE, type).apply {
         when (val action = this@KeyAction) {
             is ColorOsFunction -> put(KEY_FUNCTION, action.function)
+            is Payment -> put(KEY_CODE, action.code.id)
             is LaunchApp -> put(KEY_PACKAGE, action.packageName)
             is StartActivity -> put(KEY_PACKAGE, action.packageName).put(KEY_CLASS, action.className)
             is SendIntent -> put(KEY_TARGET, action.target.id)
@@ -114,6 +140,7 @@ sealed interface KeyAction {
         private const val KEY_COMMAND = "command"
         private const val KEY_ROOT = "root"
         private const val KEY_FUNCTION = "function"
+        private const val KEY_CODE = "code"
 
         fun fromJson(json: JSONObject?): KeyAction = when (json?.optString(KEY_TYPE)) {
             Native.type -> Native
@@ -121,6 +148,8 @@ sealed interface KeyAction {
             Assistant.type -> Assistant
             Gemini.type -> Gemini
             GoogleLens.type -> GoogleLens
+            DeviceControls.type -> DeviceControls
+            Payment.TYPE -> Payment(PaymentCode.fromId(json.optString(KEY_CODE)))
             ColorOsFunction.TYPE -> ColorOsFunction(json.optString(KEY_FUNCTION))
             LaunchApp.TYPE -> LaunchApp(json.optString(KEY_PACKAGE))
             StartActivity.TYPE -> StartActivity(json.optString(KEY_PACKAGE), json.optString(KEY_CLASS))

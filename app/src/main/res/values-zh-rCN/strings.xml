@@ -72,4 +72,13 @@
     <string name="action_google_lens">Google 智能镜头</string>
     <string name="assistant_settings">系统数字助理</string>
     <string name="assistant_settings_desc">跳转到系统设置，选择默认数字助理应用。</string>
+    <string name="action_payment">支付宝 / 微信</string>
+    <string name="action_device_controls">设备控制器</string>
+    <string name="label_payment_code">功能</string>
+    <string name="payment_alipay_scan">支付宝扫一扫</string>
+    <string name="payment_wechat_scan">微信扫一扫</string>
+    <string name="payment_alipay_pay">支付宝付款码</string>
+    <string name="payment_alipay_receive">支付宝收款码</string>
+    <string name="payment_wechat_pay">微信付款码</string>
+    <string name="payment_wechat_receive">微信收款码</string>
 </resources>

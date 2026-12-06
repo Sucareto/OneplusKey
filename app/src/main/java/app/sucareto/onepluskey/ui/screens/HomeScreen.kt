@@ -30,6 +30,7 @@ import app.sucareto.onepluskey.config.Gesture
 import app.sucareto.onepluskey.config.KeyAction
 import app.sucareto.onepluskey.ui.ActionKind
 import app.sucareto.onepluskey.ui.colorOsFunctionLabel
+import app.sucareto.onepluskey.ui.paymentCodeLabel
 import app.sucareto.onepluskey.ui.UiState
 import app.sucareto.onepluskey.ui.components.ListCard
 import app.sucareto.onepluskey.ui.components.SectionHeader
@@ -68,10 +69,10 @@ fun HomeScreen(
                     val binding = state.binding(gesture)
                     val kind = ActionKind.of(binding.action)
                     val action = binding.action
-                    val subtitle = if (action is KeyAction.ColorOsFunction) {
-                        stringResource(colorOsFunctionLabel(action.function))
-                    } else {
-                        stringResource(kind.labelRes)
+                    val subtitle = when (action) {
+                        is KeyAction.ColorOsFunction -> stringResource(colorOsFunctionLabel(action.function))
+                        is KeyAction.Payment -> stringResource(paymentCodeLabel(action.code))
+                        else -> stringResource(kind.labelRes)
                     }
                     ListCard(
                         title = stringResource(gestureLabel(gesture)),
