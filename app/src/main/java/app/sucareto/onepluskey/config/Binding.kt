@@ -5,7 +5,7 @@ import org.json.JSONObject
 
 enum class ScreenOffMode(val id: String) {
     IGNORE("ignore"),
-    WAKE("wake"),
+    UNLOCK("wake"),
     SILENT("silent");
 
     companion object {

@@ -149,6 +149,7 @@ private fun EditorContent(
                 optionLabel = { stringResource(screenOffLabel(it)) },
                 onSelect = { onChange(binding.copy(screenOff = it)) },
             )
+            if (binding.screenOff == ScreenOffMode.UNLOCK) Hint(R.string.screen_off_unlock_hint)
 
             if (timingMs != null) {
                 val (titleRes, range) = when (gesture) {
@@ -295,7 +296,7 @@ private fun openAssistantSettings(context: Context) {
 
 private fun screenOffLabel(mode: ScreenOffMode): Int = when (mode) {
     ScreenOffMode.IGNORE -> R.string.screen_off_ignore
-    ScreenOffMode.WAKE -> R.string.screen_off_wake
+    ScreenOffMode.UNLOCK -> R.string.screen_off_unlock
     ScreenOffMode.SILENT -> R.string.screen_off_silent
 }
 

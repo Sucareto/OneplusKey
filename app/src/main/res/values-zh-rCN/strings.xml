@@ -45,7 +45,8 @@
     <string name="target_foreground_service">启动前台服务</string>
 
     <string name="screen_off_ignore">不执行</string>
-    <string name="screen_off_wake">亮屏后执行</string>
+    <string name="screen_off_unlock">解锁后执行</string>
+    <string name="screen_off_unlock_hint">点亮屏幕并请求解锁（人脸 / 指纹 / 密码），解锁成功后才执行；亮屏但停在锁屏时同样先解锁。长按动作解锁后按短按执行。</string>
     <string name="screen_off_silent">不亮屏直接执行</string>
 
     <string name="setting_long_press">长按时长</string>

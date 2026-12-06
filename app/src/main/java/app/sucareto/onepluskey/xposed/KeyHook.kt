@@ -2,6 +2,7 @@ package app.sucareto.onepluskey.xposed
 
 import android.view.KeyEvent
 import io.github.libxposed.api.XposedInterface
+import app.sucareto.onepluskey.config.Binding
 import app.sucareto.onepluskey.config.Gesture
 import app.sucareto.onepluskey.config.KeyAction
 import app.sucareto.onepluskey.config.KeyConfig
@@ -120,17 +121,32 @@ internal class KeyHook(
         val binding = config.binding(gesture)
         Log.i("Gesture ${gesture.id} -> ${binding.action.type}, interactive=$interactive")
         if (!binding.isActive) return
+        val unlock = binding.screenOff == ScreenOffMode.UNLOCK
         if (!interactive) {
             when (binding.screenOff) {
                 ScreenOffMode.IGNORE -> return
                 ScreenOffMode.SILENT -> Unit
-                ScreenOffMode.WAKE -> wakeUp()
+                ScreenOffMode.UNLOCK -> wakeUp()
             }
         }
-        val hold = gesture == Gesture.LONG
+        val context = SystemContext.context
+        if (unlock && context != null && Keyguard.isLocked(context) && Keyguard.dismissThen {
+                runCatching { execute(gesture, binding, deferred = true) }
+                    .onFailure { Log.w("Gesture ${gesture.id} failed after unlock", it) }
+            }
+        ) {
+            return
+        }
+        execute(gesture, binding, deferred = false)
+    }
+
+    private fun execute(gesture: Gesture, binding: Binding, deferred: Boolean) {
+        val long = gesture == Gesture.LONG
+        val hold = long && !deferred
         when (val action = binding.action) {
-            KeyAction.Native -> if (hold) {
+            KeyAction.Native -> if (long) {
                 ColorOsBridge.nativeLongPressDown()
+                if (deferred) ColorOsBridge.longPressUp()
             } else {
                 if (binding.vibrate) vibrate()
                 ColorOsBridge.nativeTap()

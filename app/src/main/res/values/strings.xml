@@ -45,7 +45,8 @@
     <string name="target_foreground_service">Start foreground service</string>
 
     <string name="screen_off_ignore">Do nothing</string>
-    <string name="screen_off_wake">Wake screen, then run</string>
+    <string name="screen_off_unlock">Unlock, then run</string>
+    <string name="screen_off_unlock_hint">Wakes the screen and asks to unlock (face, fingerprint or PIN); the action runs only after unlocking succeeds. Also applies when the screen is on but locked. A long press runs as a short press after unlocking.</string>
     <string name="screen_off_silent">Run without waking</string>
 
     <string name="setting_long_press">Long press duration</string>
